@@ -14,19 +14,196 @@ output logic busy,
 output logic [3:0] state_dbg
 );
 
-logic sync0;
-logic sync1;
+typedef enum logic [3:0] {
+IDLE = 4'd0,
+ADDR_RX = 4'd1,
+ADDR_ACK_SETUP = 4'd2,
+ADDR_ACK_HOLD = 4'd3,
+DATA_RX = 4'd4,
+RX_ACK_SETUP = 4'd5,
+RX_ACK_HOLD = 4'D6,
+DATA_TX = 4'd7,
+TX_ACK = 4'd8
+} state_t;
 
-always @(posedge clk or negedge rst_n) begin
+state_t current_state, next_state;
+
+logic scl_sync0;
+logic scl_sync1;
+logic scl_prev;
+
+logic sda_sync0;
+logic sda_sync1;
+logic sda_prev;
+
+logic scl_rise;
+logic scl_fall;
+logic sda_rise;
+logic sda_fall;
+
+logic start_det;
+logic stop_det;
+
+logic rw;
+logic master_nack;
+
+always_ff @(posedge clk or negedge rst_n) begin
 
 if(!rst_n) begin
-sync0 <= '0;
-sync1 <= '0;
+scl_sync0 <= '1;
+scl_sync1 <= '1;
 end
 
 else begin
-sync0 <= scl_in;
-sync1 <= sync0;
+scl_sync0 <= scl_in;
+scl_sync1 <= scl_sync0;
 end
+
+end
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+if(!rst_n) begin
+sda_sync0 <= '1;
+sda_sync1 <= '1;
+end
+
+else begin
+sda_sync0 <= sda_in;
+sda_sync1 <= sda_sync0;
+end
+
+end
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+if(!rst_n) begin
+scl_prev <= '1;
+sda_prev <= '1;
+end
+
+else begin
+scl_prev <= scl_sync1;
+sda_prev <= sda_sync1;
+end
+
+end
+
+assign scl_rise = scl_sync1 & ~scl_prev;
+assign scl_fall = ~scl_sync1 & scl_prev;
+
+assign sda_rise = sda_sync1 & ~sda_prev;
+assign sda_fall = ~sda_sync1 & sda_prev;
+
+assign start_det = (sda_fall && scl_sync1);
+assign stop_det = (sda_rise && scl_sync1);
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+if(!rst_n) begin
+current_state <= IDLE;
+end
+
+else begin
+current_state <= next_state;
+end
+
+end
+
+always_comb begin
+
+next_state = current_state;
+
+case(current_state) 
+
+IDLE: begin
+if(start_det) begin
+next_state = ADDR_RX;
+end
+end
+
+ADDR_RX: begin
+
+if(byte_done && addr_match) begin
+next_state = ADDR_ACK_SETUP;
+end
+
+else if(byte_done && !addr_match) begin
+next_state = IDLE;
+end
+
+end
+
+ADDR_ACK_SETUP: begin
+
+if(scl_fall) begin
+next_state = ADDR_ACK_HOLD;
+end
+
+end
+
+ADDR_ACK_HOLD: begin
+
+if(scl_fall) begin
+
+if(rw) begin
+next_state = DATA_TX;
+end
+
+else begin
+next_state = DATA_RX;
+end
+
+end
+
+end
+
+DATA_RX: begin
+
+if(byte_done) begin
+next_state = RX_ACK_SETUP;
+end
+
+end
+
+RX_ACK_SETUP: begin
+
+if(scl_fall) begin
+next_state = RX_ACK_HOLD;
+end
+
+end
+
+RX_ACK_HOLD: begin
+
+if(scl_fall) begin
+next_state = DATA_RX;
+end
+
+end
+
+DATA_TX: begin
+
+if(byte_done) begin
+negedge = TX_ACK;
+end
+
+end
+
+TX_ACK: begin
+
+if(scl_fall && !master_nack) begin
+next_state = DATA_TX;
+end
+
+else if(scl_fall && master_nack) begin
+next_state = IDLE;
+end
+
+end
+
+default: ;
+
+endcase
 
 end
