@@ -11,6 +11,7 @@ output logic sh_load,
 output logic sh_direction,
 output logic sh_shift_en,
 output logic busy,
+output logic sda_sampled,
 output logic [3:0] state_dbg
 );
 
@@ -98,6 +99,8 @@ assign sda_fall = ~sda_sync1 & sda_prev;
 assign start_det = (sda_fall && scl_sync1);
 assign stop_det = (sda_rise && scl_sync1);
 
+assign sda_sampled = sda_sync1;
+
 always_ff @(posedge clk or negedge rst_n) begin
 
 if(!rst_n) begin
@@ -122,12 +125,6 @@ next_state = ADDR_RX;
 end
 else begin
 case(current_state) 
-
-IDLE: begin
-if(start_det) begin
-next_state = ADDR_RX;
-end
-end
 
 ADDR_RX: begin
 
@@ -209,7 +206,7 @@ end
 
 end
 
-default: ;
+default: next_state = IDLE;
 
 endcase
 
@@ -237,7 +234,7 @@ ADDR_ACK_HOLD, RX_ACK_HOLD: begin
 sda_pull_low = 1'b1;
 end
 
-default: ;
+default: next_state = IDLE;
 
 endcase
 
