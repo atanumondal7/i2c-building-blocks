@@ -21,7 +21,7 @@ ADDR_ACK_SETUP = 4'd2,
 ADDR_ACK_HOLD = 4'd3,
 DATA_RX = 4'd4,
 RX_ACK_SETUP = 4'd5,
-RX_ACK_HOLD = 4'D6,
+RX_ACK_HOLD = 4'd6,
 DATA_TX = 4'd7,
 TX_ACK = 4'd8
 } state_t;
@@ -114,6 +114,13 @@ always_comb begin
 
 next_state = current_state;
 
+if(stop_det) begin
+next_state = IDLE;
+end
+else if(start_det) begin
+next_state = ADDR_RX;
+end
+else begin
 case(current_state) 
 
 IDLE: begin
@@ -185,7 +192,7 @@ end
 DATA_TX: begin
 
 if(byte_done) begin
-negedge = TX_ACK;
+next_state = TX_ACK;
 end
 
 end
@@ -206,4 +213,39 @@ default: ;
 
 endcase
 
+end
+
+end
+
+assign state_dbg = current_state;
+
+always_comb begin
+
+sda_pull_low = 1'b0;
+sh_load      = 1'b0;
+sh_shift_en  = 1'b0;
+sh_direction = 1'b0;
+busy = (current_state != IDLE);
+
+case (current_state)
+
+ADDR_RX, DATA_RX: begin
+sh_shift_en = scl_rise;
+end
+
+ADDR_ACK_HOLD, RX_ACK_HOLD: begin
+sda_pull_low = 1'b1;
+end
+
+default: ;
+
+endcase
+
+end
+
+always_ff @(posedge clk or negedge rst_n) begin
+if (!rst_n)
+rw <= 1'b0;
+else if (current_state == ADDR_RX && byte_done)
+rw <= p_data_out[0];
 end
