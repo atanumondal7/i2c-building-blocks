@@ -2,8 +2,8 @@ module i2c_slave_wp_top (
 input logic clk,
 input logic rst_n,
 input logic scl,
-input tri sda,
-input logic [7:0] p_data_out,
+inout tri sda,
+output logic [7:0] p_data_out,
 output logic busy,
 output logic [3:0] state_dbg
 );

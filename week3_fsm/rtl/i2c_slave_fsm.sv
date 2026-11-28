@@ -234,7 +234,7 @@ ADDR_ACK_HOLD, RX_ACK_HOLD: begin
 sda_pull_low = 1'b1;
 end
 
-default: next_state = IDLE;
+default: ;
 
 endcase
 
