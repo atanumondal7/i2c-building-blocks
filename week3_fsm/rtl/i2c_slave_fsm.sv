@@ -206,7 +206,7 @@ end
 
 end
 
-default: next_state = IDLE;
+default: ;
 
 endcase
 
@@ -223,6 +223,8 @@ sh_load      = 1'b0;
 sh_shift_en  = 1'b0;
 sh_direction = 1'b0;
 busy = (current_state != IDLE);
+
+sh_load = start_det | stop_det;
 
 case (current_state)
 
@@ -246,3 +248,5 @@ rw <= 1'b0;
 else if (current_state == ADDR_RX && byte_done)
 rw <= p_data_out[0];
 end
+
+endmodule
