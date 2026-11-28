@@ -1,0 +1,45 @@
+# --- Test 1: address write ---
+# PASS: address ACKed
+# PASS: state DATA_RX
+# PASS: address byte = A0
+# PASS: busy high
+# --- Test 2: multi-byte write, then STOP ---
+# PASS: byte a5 ACKed
+# PASS: p_data_out == a5
+# PASS: state DATA_RX
+# PASS: byte 3c ACKed
+# PASS: p_data_out == 3c
+# PASS: state DATA_RX
+# PASS: byte ff ACKed
+# PASS: p_data_out == ff
+# PASS: state DATA_RX
+# PASS: STOP -> IDLE
+# PASS: busy low
+# --- Test 3: repeated START ---
+# PASS: byte 11 ACKed
+# PASS: p_data_out == 11
+# PASS: state DATA_RX
+# PASS: address after repeated START ACKed
+# PASS: p_data_out == 54
+# PASS: state DATA_RX
+# --- Test 4: address mismatch ---
+# PASS: no ACK on mismatch
+# PASS: state IDLE
+# PASS: busy low
+# --- Test 5: STOP in the middle of a byte ---
+# PASS: STOP mid-byte -> IDLE
+# PASS: clean address ACKed after aborted byte
+# PASS: address byte = A0
+# --- Test 6: reset in the middle of a byte ---
+# PASS: reset mid-byte -> IDLE
+# PASS: busy low
+# PASS: address ACKed after reset
+# PASS: address byte = A0
+# --- Test 7: SDA toggling while SCL is low ---
+# PASS: no state change from SDA activity
+# PASS: byte 5a ACKed
+# PASS: p_data_out == 5a
+# PASS: state DATA_RX
+# ==== 35 passed, 0 failed ====
+# ** Note: $finish    : ../testbench/tb_i2c_slave_wp.sv(159)
+#    Time: 154185 ns  Iteration: 0  Instance: /tb_i2c_slave_wp
