@@ -206,7 +206,7 @@ end
 
 end
 
-default: ;
+default: next_state = IDLE;
 
 endcase
 
