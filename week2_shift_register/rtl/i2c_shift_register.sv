@@ -100,6 +100,18 @@ else begin
 
 case(current_state)
 
+IDLE: begin
+if(shift_en && !load) begin
+if(!direction) begin
+shift_reg <= {shift_reg[6:0], s_data_in};
+end
+else begin
+shift_reg <= {s_data_in, shift_reg[7:1]};
+end
+bit_cnt <= bit_cnt + 1'b1;
+end
+end
+
 LOAD: begin
 shift_reg <= p_data_in;
 bit_cnt <= '0;
