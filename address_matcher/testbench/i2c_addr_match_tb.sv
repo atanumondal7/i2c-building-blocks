@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-module tb_i2c_addr_match;
+module i2c_addr_match_tb;
 
 logic [7:0] rx_byte;
 logic [6:0] own_addr;
