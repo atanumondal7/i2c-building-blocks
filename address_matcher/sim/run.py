@@ -32,7 +32,7 @@ def run_simulation():
     
     tcl_commands = (
         "vcd file waves.vcd; "
-        "vcd add -r /i2c_addr_match_tb/*; "
+        "vcd add -r /tb_i2c_slave_wp/*; "
         "onbreak {resume}; "
         "onElabError {resume}; "
         "set NoQuitOnFinish 1; "
@@ -44,7 +44,7 @@ def run_simulation():
         "vsim",
         "-c",
         "-voptargs=+acc",
-        "work.i2c_addr_match_tb",
+        "work.tb_i2c_slave_wp",
         "-l",
         temp_transcript_path,
         "-sv_seed",
