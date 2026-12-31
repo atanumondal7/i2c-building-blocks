@@ -68,8 +68,8 @@ An 8-bit register that loads a parallel byte or shifts bits in and out one at a 
 ### Slave protocol FSM (done, write path)
 Nine states, seven in use (the other two are reserved for the read path). It covers START and STOP detection, address reception, ACK generation and multi-byte writes, with START and STOP handled in every state so a transfer can be aborted or restarted at any point. A directed testbench with an I2C master model runs seven tests and 35 checks, covering multi-byte writes, repeated START, address mismatch, and STOP or reset in the middle of a byte.
 
-### Address matcher (in progress)
-Today the FSM takes a match signal that is tied high, so it acknowledges every address. The matcher replaces that stub: it compares the 7 received address bits with the slave's own address, so the slave only responds when it is actually being called.
+### Address matcher (done)
+ The matcher compares the 7 received address bits with the slave's own address, so the slave only responds when it is actually being called. If the address does not match, the slave stays silent.
 
 ### Top level (planned)
 One module that connects the pad, shift register, FSM and matcher. Until then, the FSM and shift register are tested together in a small wrapper that models the open-drain line with a tri-state assign. Bringing in the real pad is part of this step.
