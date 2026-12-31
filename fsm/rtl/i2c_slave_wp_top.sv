@@ -3,7 +3,7 @@ input logic clk,
 input logic rst_n,
 input logic scl,
 inout tri sda,
-input logic addr_match,
+input logic [6:0] own_addr,
 output logic [7:0] p_data_out,
 output logic busy,
 output logic [3:0] state_dbg
@@ -13,7 +13,15 @@ logic sda_pull_low, sda_sampled;
 logic sh_load, sh_shift_en, sh_direction;
 logic byte_done;
 
+logic addr_match;
+
 assign sda = sda_pull_low ? 1'b0 : 1'bz;
+
+i2c_addr_match u_match (
+.rx_byte(p_data_out),
+.own_addr(own_addr),
+.addr_match(addr_match)
+);
 
 i2c_slave_fsm u_fsm (
 .clk(clk),
