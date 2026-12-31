@@ -11,7 +11,7 @@ The repo is a work in progress, and it is meant to be read that way. Every finis
 | [Open-drain bus pad](week1_open_drain_pad) | Pulls SDA low or releases it, the way an I2C line works | Done |
 | [Shift register](week2_shift_register) | Converts between bytes and bits, and flags a finished byte | Done |
 | [Slave protocol FSM](week3_fsm) | START/STOP detection, address and data reception, ACK generation (write path) | Done |
-| [Address matcher](week4_address_matcher) | Decides whether a received address belongs to this slave | In progress |
+| [Address matcher](week4_address_matcher) | Decides whether a received address belongs to this slave | Done |
 | Top level | Pad, shift register, FSM and matcher wired into one slave | Planned |
 | Read path | Transmits bytes to the master and handles its ACK/NACK | Planned |
 | UVM testbench | Verification environment for the integrated design | Planned |
