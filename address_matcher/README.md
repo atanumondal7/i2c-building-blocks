@@ -6,7 +6,7 @@ Verified in two steps: a self-checking testbench on the matcher alone (26 checks
 
 ## Architecture
 
-![I2C Address Matcher Architecture](docs/architecture.png)
+![I2C Address Matcher Architecture](docs/slave_architecture.png)
 
 ## How it works
 
